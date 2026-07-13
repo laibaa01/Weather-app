@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skye — Weather</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Animated background canvas -->
+  <div class="bg-scene">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="app-container">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <span>Skye</span>
+      </div>
+      <div class="local-time" id="localTime"></div>
+    </header>
+
+    <!-- Search -->
+    <section class="search-section">
+      <div class="search-wrapper">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          id="cityInput"
+          class="search-input"
+          placeholder="Search any city…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="search-btn" id="searchBtn" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+      <div class="error-msg" id="errorMsg" role="alert" aria-live="polite"></div>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <div class="skeleton-card" id="skeletonCard" style="display:none;">
+      <div class="sk sk-city"></div>
+      <div class="sk sk-temp"></div>
+      <div class="sk sk-desc"></div>
+      <div class="sk-stats">
+        <div class="sk sk-stat"></div>
+        <div class="sk sk-stat"></div>
+        <div class="sk sk-stat"></div>
+      </div>
+    </div>
+
+    <!-- Weather Card -->
+    <div class="weather-card" id="weatherCard" style="display:none;">
+
+      <!-- Top section -->
+      <div class="card-top">
+        <div class="city-block">
+          <h1 class="city-name" id="cityName"></h1>
+          <p class="country-date" id="countryDate"></p>
+        </div>
+        <div class="weather-icon-wrap" id="weatherIconWrap">
+          <img class="weather-icon" id="weatherIcon" src="" alt="Weather icon" />
+          <div class="icon-glow"></div>
+        </div>
+      </div>
+
+      <!-- Temperature -->
+      <div class="temp-block">
+        <span class="temp-value" id="tempValue"></span>
+        <div class="temp-controls">
+          <button class="unit-btn active" id="btnC" data-unit="C">°C</button>
+          <button class="unit-btn" id="btnF" data-unit="F">°F</button>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <p class="weather-desc" id="weatherDesc"></p>
+
+      <!-- Feels like pill -->
+      <div class="feels-pill" id="feelsPill"></div>
+
+      <!-- Divider -->
+      <div class="card-divider"></div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+          </div>
+          <div class="stat-data">
+            <span class="stat-label">Humidity</span>
+            <span class="stat-value" id="humidity"></span>
+          </div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+            </svg>
+          </div>
+          <div class="stat-data">
+            <span class="stat-label">Wind</span>
+            <span class="stat-value" id="windSpeed"></span>
+          </div>
+        </div>
+
+        <div class="stat-divider"></div>
+
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <div class="stat-data">
+            <span class="stat-label">Visibility</span>
+            <span class="stat-value" id="visibility"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extra row: pressure + UV -->
+      <div class="extra-row">
+        <div class="extra-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span id="pressure"></span>
+        </div>
+        <div class="extra-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+          <span id="sunrise"></span>
+        </div>
+        <div class="extra-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/>
+            <line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/>
+            <line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/>
+            <line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/>
+          </svg>
+          <span id="sunset"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Placeholder state -->
+    <div class="placeholder-state" id="placeholderState">
+      <div class="placeholder-icon">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+        </svg>
+      </div>
+      <p class="placeholder-text">Enter a city name to get live weather conditions</p>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
